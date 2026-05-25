@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>عيد مبارك مريومتي ✨</title>
+    <style>
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background-color: #050505; }
+    </style>
+</head>
+<body>
+<script>
+const container = document.createElement('div');
+container.style.cssText = "position:fixed;top:0;left:0;width:100vw;height:100vh;background:#050505;z-index:99999;display:flex;justify-content:center;align-items:center;overflow:hidden;margin:0;";
+
+const canvas = document.createElement('canvas');
+canvas.style.cssText = "position:absolute;top:0;left:0;width:100%;height:100%;";
+
+const textDiv = document.createElement('div');
+textDiv.textContent = "✨العيد بيبدأ لما أشوف ضحكتكِ✨";
+textDiv.style.cssText = "position:absolute;color:#ffd700;font-size:5rem;font-weight:bold;text-shadow:0 0 10px #ffd700,0 0 20px #ffea00,0 0 30px #ffa500;z-index:100000;font-family:sans-serif;white-space:nowrap;";
+
+container.appendChild(canvas); container.appendChild(textDiv); document.body.appendChild(container);
+const ctx = canvas.getContext('2d');let particles = [];let fireworkTimer = 0;
+function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+window.addEventListener('resize', resizeCanvas); resizeCanvas();
+function randomInRange(min, max) { return Math.random() * (max - min) + min; }
+
+class Particle {
+    constructor(x, y, color) { 
+        this.x = x; this.y = y; this.color = color; 
+        this.velocity = { x: randomInRange(-4, 4), y: randomInRange(-7, -1) }; 
+        this.gravity = 0.06; this.opacity = 1; this.decay = randomInRange(0.015, 0.025); 
+    }
+    draw() { ctx.save(); ctx.globalAlpha = this.opacity; ctx.beginPath(); ctx.arc(this.x, this.y, 3, 0, Math.PI * 2); ctx.fillStyle = this.color; ctx.fill(); ctx.restore(); }
+    update() { this.draw(); this.velocity.y += this.gravity; this.x += this.velocity.x; this.y += this.velocity.y; this.opacity -= this.decay; }
+}
+
+const particleColors = ['#ff00ff', '#00ffff', '#00ff00', '#ffff00', '#ff1493'];
+function createFirework() {
+    const fireworkX = randomInRange(canvas.width * 0.1, canvas.width * 0.9); const fireworkY = randomInRange(canvas.height * 0.1, canvas.height * 0.5);
+    const numParticles = randomInRange(80, 150); const chosenColor = particleColors[Math.floor(randomInRange(0, particleColors.length))];
+    for (let i = 0; i < numParticles; i++) {
+        const angle = Math.random() * Math.PI * 2; const speed = randomInRange(2, 7);
+        particles.push(new Particle(fireworkX, fireworkY, chosenColor));
+        particles[particles.length-1].velocity.x = Math.cos(angle) * speed; particles[particles.length-1].velocity.y = Math.sin(angle) * speed;
+    }
+}
+
+function animate() {
+    requestAnimationFrame(animate); ctx.fillStyle = 'rgba(5, 5, 5, 0.1)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    fireworkTimer++; if (fireworkTimer > 20) { createFirework(); fireworkTimer = 0; }
+    particles.forEach((particle, index) => { if (particle.opacity > 0) { particle.update(); } else { particles.splice(index, 1); } });
+}
+animate();
+</script>
+</body>
+</html>
